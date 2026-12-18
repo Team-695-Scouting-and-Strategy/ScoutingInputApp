@@ -74,7 +74,7 @@ class TeamListViewModel(
 
     fun onSavePitScouting(updatedTeam: PitScoutingEntity) {
         viewModelScope.launch {
-            pitScoutingRepository.saveTeam(updatedTeam)
+            pitScoutingRepository.updateTeam(updatedTeam)
             _uiState.update { it.copy(editPitTeam = null) }
         }
     }

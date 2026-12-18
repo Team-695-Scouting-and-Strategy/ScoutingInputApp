@@ -10,14 +10,20 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PitScoutingDao {
+    // WARNING: REPLACE deletes the existing team row before inserting; the foreign-key cascade can delete its matches.
+    // Use update()/updateAll() when changing existing teams.
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(team: PitScoutingEntity)
 
+    // WARNING: Same REPLACE/cascade risk as insert() when any team already exists.
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(teams: List<PitScoutingEntity>)
 
     @Update
     suspend fun update(team: PitScoutingEntity)
+
+    @Update
+    suspend fun updateAll(teams: List<PitScoutingEntity>)
 
     @Query("SELECT * FROM pit_scouting")
     fun getAll(): Flow<List<PitScoutingEntity>>

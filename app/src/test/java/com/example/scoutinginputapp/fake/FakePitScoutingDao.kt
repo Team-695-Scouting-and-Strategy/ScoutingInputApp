@@ -21,6 +21,10 @@ class FakePitScoutingDao : PitScoutingDao {
         teamsFlow.value = teamsFlow.value + (team.teamNumber to team)
     }
 
+    override suspend fun updateAll(teams: List<PitScoutingEntity>) {
+        teamsFlow.value = teamsFlow.value + teams.associateBy { it.teamNumber }
+    }
+
     override fun getAll(): Flow<List<PitScoutingEntity>> {
         return teamsFlow.map { it.values.toList().sortedBy { team -> team.teamNumber } }
     }

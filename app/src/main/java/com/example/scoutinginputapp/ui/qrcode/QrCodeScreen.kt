@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.scoutinginputapp.data.entity.MatchScoutingEntity
@@ -151,8 +152,13 @@ fun QrCodePopUpDialog(
 ) {
     val qrCodeBitmap by produceState<Bitmap?>(initialValue = null, team, matches) {
         value = withContext(Dispatchers.Default) {
-            val encodedBytes = ScoutingBinaryEncoder.encodeData(team, matches)
-            QrCodeGenerator.generateQrCodeBitmap(encodedBytes)
+            try {
+                val encodedBytes = ScoutingBinaryEncoder.encodeData(team, matches)
+                QrCodeGenerator.generateQrCodeBitmap(encodedBytes)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                null
+            }
         }
     }
 
@@ -194,12 +200,18 @@ fun QrCodePopUpDialog(
                 } else {
                     Box(
                         modifier = Modifier
-                            .size(200.dp)
+                            .size(240.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .padding(16.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("Failed to generate QR Code")
+                        Text(
+                            text = "Failed to generate QR Code. A value exceeds valid schema limits.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                            textAlign = TextAlign.Center
+                        )
                     }
                 }
             }

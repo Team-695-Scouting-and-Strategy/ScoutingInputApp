@@ -17,10 +17,6 @@ class PitScoutingRepository(
         return pitScoutingDao.getTeam(teamNumber)
     }
 
-    suspend fun saveTeam(team: PitScoutingEntity) {
-        pitScoutingDao.insert(team)
-    }
-
     /**
      * Creates and saves a new team pit scouting record initialized with default scouting values.
      */
@@ -39,6 +35,10 @@ class PitScoutingRepository(
 
     suspend fun saveTeams(teams: List<PitScoutingEntity>) {
         pitScoutingDao.insertAll(teams)
+    }
+
+    suspend fun updateTeams(teams: List<PitScoutingEntity>) {
+        pitScoutingDao.updateAll(teams)
     }
 
     suspend fun deleteTeam(teamNumber: Int) {

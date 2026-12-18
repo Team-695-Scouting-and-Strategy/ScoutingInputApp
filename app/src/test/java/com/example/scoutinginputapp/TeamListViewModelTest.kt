@@ -43,7 +43,7 @@ class TeamListViewModelTest {
 
     @Test
     fun testTeamsWithMatchesFlow() = runTest {
-        pitRepository.saveTeam(sampleTeam)
+        pitRepository.createInitialTeam(sampleTeam.teamNumber, sampleTeam.teamName)
         matchRepository.saveMatch(match2)
         matchRepository.saveMatch(match1)
 
@@ -67,7 +67,7 @@ class TeamListViewModelTest {
 
     @Test
     fun testEditPitScoutingStateAndSave() = runTest {
-        pitRepository.saveTeam(sampleTeam)
+        pitRepository.createInitialTeam(sampleTeam.teamNumber, sampleTeam.teamName)
         viewModel.onOpenEditPitDialog(sampleTeam)
         assertEquals(sampleTeam, viewModel.uiState.value.editPitTeam)
 

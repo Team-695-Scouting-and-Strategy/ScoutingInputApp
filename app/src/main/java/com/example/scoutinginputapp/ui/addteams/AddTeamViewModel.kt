@@ -142,11 +142,8 @@ class AddTeamViewModel(
             return if (isSubmitted) "Team number cannot be empty." else null
         }
         val number = numberStr.toIntOrNull()
-        if (number == null) {
-            return "Team number must be a valid number (e.g. 695)."
-        }
-        if (number <= 0) {
-            return "Team number must be greater than 0."
+        if (number == null || number !in 1..32767) {
+            return "Team number must be 1 to 32767."
         }
         return null
     }

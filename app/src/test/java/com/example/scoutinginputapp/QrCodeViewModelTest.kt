@@ -48,8 +48,8 @@ class QrCodeViewModelTest {
 
     @Test
     fun testSelectTeamForQrCode_updatesStateAndMatches() = runTest {
-        pitRepository.saveTeam(sampleTeam1)
-        pitRepository.saveTeam(sampleTeam2)
+        pitRepository.createInitialTeam(sampleTeam1.teamNumber, sampleTeam1.teamName)
+        pitRepository.createInitialTeam(sampleTeam2.teamNumber, sampleTeam2.teamName)
         matchRepository.saveMatch(match1)
         matchRepository.saveMatch(match2)
 

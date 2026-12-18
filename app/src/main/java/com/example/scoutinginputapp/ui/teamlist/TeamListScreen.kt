@@ -226,7 +226,7 @@ fun PitScoutingSection(
         val statItems = remember(team) {
             listOf(
                 "Can Climb" to if (team.canClimb) "Yes" else "No",
-                "Dimensions" to "${team.robotLength}×${team.robotWidth}×${team.robotHeight}",
+                "Dimensions" to "${team.robotLength}×${team.robotWidth}×${team.robotHeight} in",
                 "Drivetrain" to DriveTrainOption.fromValue(team.driveTrain).displayName,
                 "Shooter" to ShooterOption.fromValue(team.shooter).displayName,
                 "Has Auto" to if (team.hasAuto) "Yes" else "No",
@@ -559,20 +559,20 @@ fun AddOrEditMatchDialog(
                     var isValid = true
 
                     val matchNum = matchNumberStr.toIntOrNull()
-                    if (matchNum == null || matchNum <= 0 || matchNumberStr.contains('.')) {
-                        matchNumberError = "Must be integer (> 0)"
+                    if (matchNum == null || matchNum !in 1..255 || matchNumberStr.contains('.')) {
+                        matchNumberError = "Must be 1 to 255"
                         isValid = false
                     }
 
                     val autonFuel = autonFuelStr.toIntOrNull()
-                    if (autonFuel == null || autonFuel < 0 || autonFuelStr.contains('.')) {
-                        autonFuelError = "Must be integer (>= 0)"
+                    if (autonFuel == null || autonFuel !in 0..127 || autonFuelStr.contains('.')) {
+                        autonFuelError = "Must be 0 to 127"
                         isValid = false
                     }
 
                     val teleopFuel = teleopFuelStr.toIntOrNull()
-                    if (teleopFuel == null || teleopFuel < 0 || teleopFuelStr.contains('.')) {
-                        teleopFuelError = "Must be integer (>= 0)"
+                    if (teleopFuel == null || teleopFuel !in 0..511 || teleopFuelStr.contains('.')) {
+                        teleopFuelError = "Must be 0 to 511"
                         isValid = false
                     }
 
@@ -676,7 +676,7 @@ fun EditPitScoutingDialog(
                                 robotLengthStr = it
                                 lengthError = null
                             },
-                            label = { Text("Length") },
+                            label = { Text("Length (in)") },
                             modifier = Modifier.weight(1f),
                             isError = lengthError != null,
                             supportingText = { lengthError?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
@@ -689,7 +689,7 @@ fun EditPitScoutingDialog(
                                 robotWidthStr = it
                                 widthError = null
                             },
-                            label = { Text("Width") },
+                            label = { Text("Width (in)") },
                             modifier = Modifier.weight(1f),
                             isError = widthError != null,
                             supportingText = { widthError?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
@@ -702,7 +702,7 @@ fun EditPitScoutingDialog(
                                 robotHeightStr = it
                                 heightError = null
                             },
-                            label = { Text("Height") },
+                            label = { Text("Height (in)") },
                             modifier = Modifier.weight(1f),
                             isError = heightError != null,
                             supportingText = { heightError?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
@@ -848,26 +848,26 @@ fun EditPitScoutingDialog(
                     var isValid = true
 
                     val length = robotLengthStr.toFloatOrNull()
-                    if (length == null || length < 0f) {
-                        lengthError = "Must be float >= 0"
+                    if (length == null || length < 0f || length >= 65520f) {
+                        lengthError = "Must be 0 to 65519"
                         isValid = false
                     }
 
                     val width = robotWidthStr.toFloatOrNull()
-                    if (width == null || width < 0f) {
-                        widthError = "Must be float >= 0"
+                    if (width == null || width < 0f || width >= 65520f) {
+                        widthError = "Must be 0 to 65519"
                         isValid = false
                     }
 
                     val height = robotHeightStr.toFloatOrNull()
-                    if (height == null || height < 0f) {
-                        heightError = "Must be float >= 0"
+                    if (height == null || height < 0f || height >= 65520f) {
+                        heightError = "Must be 0 to 65519"
                         isValid = false
                     }
 
                     val maxFuel = maxFuelStr.toIntOrNull()
-                    if (maxFuel == null || maxFuel < 0 || maxFuelStr.contains('.')) {
-                        maxFuelError = "Must be integer >= 0"
+                    if (maxFuel == null || maxFuel !in 0..255 || maxFuelStr.contains('.')) {
+                        maxFuelError = "Must be 0 to 255"
                         isValid = false
                     }
 
