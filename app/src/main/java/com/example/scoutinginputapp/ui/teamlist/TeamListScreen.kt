@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.scoutinginputapp.data.entity.DriveTrainOption
+import com.example.scoutinginputapp.data.entity.AllianceColorOption
 import com.example.scoutinginputapp.data.entity.MatchScoutingEntity
 import com.example.scoutinginputapp.data.entity.PitScoutingEntity
 import com.example.scoutinginputapp.data.entity.ShooterOption
@@ -103,6 +104,26 @@ fun TeamListScreen(
             team = team,
             onDismiss = { viewModel.onDismissEditPitDialog() },
             onSave = { updatedTeam -> viewModel.onSavePitScouting(updatedTeam) }
+        )
+    }
+
+    uiState.matchToReplace?.let { match ->
+        AlertDialog(
+            onDismissRequest = { viewModel.onDismissReplaceMatchDialog() },
+            title = { Text("Replace Match ${match.matchNumber}?") },
+            text = {
+                Text("Match ${match.matchNumber} already exists for Team ${match.teamNumber}. Replacing it will overwrite its current scouting data. Do you want to continue?")
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.onConfirmReplaceMatch() }) {
+                    Text("Replace")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.onDismissReplaceMatchDialog() }) {
+                    Text("Cancel")
+                }
+            }
         )
     }
 
@@ -313,6 +334,7 @@ fun MatchScoutingSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TableCell("Match #", isHeader = true, width = 75.dp)
+                    TableCell("Alliance", isHeader = true, width = 80.dp)
                     TableCell("Auton Fuel", isHeader = true, width = 85.dp)
                     TableCell("Teleop Fuel", isHeader = true, width = 85.dp)
                     TableCell("Climbed", isHeader = true, width = 70.dp)
@@ -338,6 +360,7 @@ fun MatchScoutingSection(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         TableCell("match ${match.matchNumber}", width = 75.dp)
+                        TableCell(AllianceColorOption.fromValue(match.allianceColor).displayName, width = 80.dp)
                         TableCell("${match.autonFuelScored}", width = 85.dp)
                         TableCell("${match.teleopFuelScored}", width = 85.dp)
                         TableCell(if (match.climbed) "Yes" else "No", width = 70.dp)
@@ -397,6 +420,7 @@ fun TableCell(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 fun AddOrEditMatchDialog(
     teamNumber: Int,
     initialMatch: MatchScoutingEntity? = null,
@@ -406,6 +430,8 @@ fun AddOrEditMatchDialog(
     val isEditMode = initialMatch != null
 
     var matchNumberStr by rememberSaveable { mutableStateOf(initialMatch?.matchNumber?.toString() ?: "") }
+    var selectedAllianceColor by rememberSaveable { mutableStateOf(AllianceColorOption.fromValue(initialMatch?.allianceColor ?: 0)) }
+    var allianceExpanded by remember { mutableStateOf(false) }
     var autonFuelStr by rememberSaveable { mutableStateOf(initialMatch?.autonFuelScored?.toString() ?: "0") }
     var teleopFuelStr by rememberSaveable { mutableStateOf(initialMatch?.teleopFuelScored?.toString() ?: "0") }
     var climbed by rememberSaveable { mutableStateOf(initialMatch?.climbed ?: false) }
@@ -466,6 +492,30 @@ fun AddOrEditMatchDialog(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true
                     )
+
+                    ExposedDropdownMenuBox(
+                        expanded = allianceExpanded,
+                        onExpandedChange = { allianceExpanded = !allianceExpanded },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        OutlinedTextField(
+                            value = selectedAllianceColor.displayName,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Alliance Color") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = allianceExpanded) },
+                            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+                            singleLine = true
+                        )
+                        ExposedDropdownMenu(expanded = allianceExpanded, onDismissRequest = { allianceExpanded = false }) {
+                            AllianceColorOption.entries.forEach { option ->
+                                DropdownMenuItem(text = { Text(option.displayName) }, onClick = {
+                                    selectedAllianceColor = option
+                                    allianceExpanded = false
+                                })
+                            }
+                        }
+                    }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
@@ -582,6 +632,7 @@ fun AddOrEditMatchDialog(
                         MatchScoutingEntity(
                             teamNumber = teamNumber,
                             matchNumber = matchNum!!,
+                            allianceColor = selectedAllianceColor.value,
                             autonFuelScored = autonFuel!!,
                             teleopFuelScored = teleopFuel!!,
                             climbed = climbed,
@@ -847,19 +898,19 @@ fun EditPitScoutingDialog(
                 onClick = {
                     var isValid = true
 
-                    val length = robotLengthStr.toFloatOrNull()
+                    val length = robotLengthStr.toFloatOrNull()?.takeIf { it.isFinite() }
                     if (length == null || length < 0f || length >= 65520f) {
                         lengthError = "Must be 0 to 65519"
                         isValid = false
                     }
 
-                    val width = robotWidthStr.toFloatOrNull()
+                    val width = robotWidthStr.toFloatOrNull()?.takeIf { it.isFinite() }
                     if (width == null || width < 0f || width >= 65520f) {
                         widthError = "Must be 0 to 65519"
                         isValid = false
                     }
 
-                    val height = robotHeightStr.toFloatOrNull()
+                    val height = robotHeightStr.toFloatOrNull()?.takeIf { it.isFinite() }
                     if (height == null || height < 0f || height >= 65520f) {
                         heightError = "Must be 0 to 65519"
                         isValid = false

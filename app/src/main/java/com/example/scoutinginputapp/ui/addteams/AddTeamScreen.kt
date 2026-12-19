@@ -45,21 +45,23 @@ fun AddTeamScreen(
     val context = LocalContext.current
 
     if (uiState.showReplaceWarningDialog) {
+        val submittedTeam = uiState.pendingTeamSave
         AlertDialog(
             onDismissRequest = { viewModel.onDismissDialog() },
             title = { Text("Team Already Exists") },
             text = {
-                Text("Team ${uiState.teamNumber} already exists. Saving will replace the current team and all of its matches. Do you want to continue?")
+                Text("Team ${submittedTeam?.teamNumber ?: uiState.teamNumber} already exists. Saving will replace the current team and all of its matches. Do you want to continue?")
             },
             confirmButton = {
                 TextButton(
                     onClick = {
+                        if (uiState.isSubmissionInProgress) return@TextButton
                         val activity = context as? FragmentActivity
                         if (activity != null) {
                             authenticateWithDeviceCredentials(
                                 activity = activity,
                                 title = "Confirm Team Replacement",
-                                subtitle = "Use your tablet PIN, Pattern, or Password to replace Team ${uiState.teamNumber}",
+                                subtitle = "Use your tablet PIN, Pattern, or Password to replace Team ${submittedTeam?.teamNumber ?: uiState.teamNumber}",
                                 onSuccess = {
                                     viewModel.onConfirmReplace()
                                 }
@@ -134,6 +136,7 @@ fun AddTeamScreen(
                     OutlinedTextField(
                         value = uiState.teamNumber,
                         onValueChange = { viewModel.onTeamNumberChange(it) },
+                        enabled = !uiState.isSubmissionInProgress,
                         label = { Text("Team Number") },
                         placeholder = { Text("e.g. 695") },
                         modifier = Modifier.fillMaxWidth(),
@@ -153,6 +156,7 @@ fun AddTeamScreen(
                     OutlinedTextField(
                         value = uiState.teamName,
                         onValueChange = { viewModel.onTeamNameChange(it) },
+                        enabled = !uiState.isSubmissionInProgress,
                         label = { Text("Team Name (Optional)") },
                         placeholder = { Text("e.g. Bison Robotics") },
                         modifier = Modifier.fillMaxWidth(),
@@ -161,6 +165,7 @@ fun AddTeamScreen(
 
                     Button(
                         onClick = { viewModel.onSaveTeam() },
+                        enabled = !uiState.isSubmissionInProgress,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 8.dp)

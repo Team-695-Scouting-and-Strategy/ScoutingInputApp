@@ -34,7 +34,7 @@ class PitScoutingRepository(
     }
 
     suspend fun saveTeams(teams: List<PitScoutingEntity>) {
-        pitScoutingDao.insertAll(teams)
+        pitScoutingDao.updateAll(teams)
     }
 
     suspend fun updateTeams(teams: List<PitScoutingEntity>) {

@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -28,7 +29,8 @@ data class TeamListUiState(
     val addMatchTeam: PitScoutingEntity? = null,
     val editPitTeam: PitScoutingEntity? = null,
     val editMatch: MatchScoutingEntity? = null,
-    val matchToDelete: MatchScoutingEntity? = null
+    val matchToDelete: MatchScoutingEntity? = null,
+    val matchToReplace: MatchScoutingEntity? = null
 )
 
 class TeamListViewModel(
@@ -61,7 +63,7 @@ class TeamListViewModel(
     }
 
     fun onDismissAddMatchDialog() {
-        _uiState.update { it.copy(addMatchTeam = null) }
+        _uiState.update { it.copy(addMatchTeam = null, matchToReplace = null) }
     }
 
     fun onOpenEditPitDialog(team: PitScoutingEntity) {
@@ -89,9 +91,32 @@ class TeamListViewModel(
 
     fun onSaveMatch(match: MatchScoutingEntity) {
         viewModelScope.launch {
-            matchScoutingRepository.saveMatch(match)
-            _uiState.update { it.copy(addMatchTeam = null, editMatch = null) }
+            val isAdding = _uiState.value.addMatchTeam != null
+            val existingMatch = if (isAdding) {
+                matchScoutingRepository.getMatch(match.teamNumber, match.matchNumber).first()
+            } else {
+                null
+            }
+
+            if (existingMatch != null) {
+                _uiState.update { it.copy(matchToReplace = match) }
+            } else {
+                matchScoutingRepository.saveMatch(match)
+                _uiState.update { it.copy(addMatchTeam = null, editMatch = null) }
+            }
         }
+    }
+
+    fun onConfirmReplaceMatch() {
+        val match = _uiState.value.matchToReplace ?: return
+        viewModelScope.launch {
+            matchScoutingRepository.saveMatch(match)
+            _uiState.update { it.copy(addMatchTeam = null, editMatch = null, matchToReplace = null) }
+        }
+    }
+
+    fun onDismissReplaceMatchDialog() {
+        _uiState.update { it.copy(matchToReplace = null) }
     }
 
     fun onRequestDeleteMatch(match: MatchScoutingEntity) {

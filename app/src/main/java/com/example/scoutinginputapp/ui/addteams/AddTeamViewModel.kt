@@ -22,7 +22,14 @@ data class AddTeamUiState(
     val teamName: String = "",
     val teamNumberError: String? = null,
     val showReplaceWarningDialog: Boolean = false,
-    val teamToDelete: PitScoutingEntity? = null
+    val teamToDelete: PitScoutingEntity? = null,
+    val pendingTeamSave: PendingTeamSave? = null,
+    val isSubmissionInProgress: Boolean = false
+)
+
+data class PendingTeamSave(
+    val teamNumber: Int,
+    val teamName: String
 )
 
 class AddTeamViewModel(
@@ -58,7 +65,10 @@ class AddTeamViewModel(
     }
 
     fun onSaveTeam() {
-        val currentNumber = _uiState.value.teamNumber
+        val currentState = _uiState.value
+        if (currentState.isSubmissionInProgress || currentState.showReplaceWarningDialog) return
+
+        val currentNumber = currentState.teamNumber
 
         val numberError = validateTeamNumber(currentNumber, isSubmitted = true)
 
@@ -72,28 +82,45 @@ class AddTeamViewModel(
         }
 
         val number = currentNumber.toInt()
+        val submittedTeam = PendingTeamSave(
+            teamNumber = number,
+            teamName = currentState.teamName.trim()
+        )
+
+        _uiState.update { it.copy(isSubmissionInProgress = true) }
 
         viewModelScope.launch {
-            val existingTeam = pitScoutingRepository.getTeam(number)
+            val existingTeam = pitScoutingRepository.getTeam(submittedTeam.teamNumber)
             if (existingTeam != null) {
                 _uiState.update { currentState ->
-                    currentState.copy(showReplaceWarningDialog = true)
+                    currentState.copy(
+                        pendingTeamSave = submittedTeam,
+                        isSubmissionInProgress = false,
+                        showReplaceWarningDialog = true
+                    )
                 }
             } else {
-                performSave()
+                performSave(submittedTeam)
             }
         }
     }
 
     fun onConfirmReplace() {
+        val submittedTeam = _uiState.value.pendingTeamSave ?: return
+        if (_uiState.value.isSubmissionInProgress) return
+        _uiState.update { it.copy(isSubmissionInProgress = true) }
         viewModelScope.launch {
-            performSave()
+            performSave(submittedTeam)
         }
     }
 
     fun onDismissDialog() {
         _uiState.update { currentState ->
-            currentState.copy(showReplaceWarningDialog = false)
+            currentState.copy(
+                showReplaceWarningDialog = false,
+                pendingTeamSave = null,
+                isSubmissionInProgress = false
+            )
         }
     }
 
@@ -120,17 +147,14 @@ class AddTeamViewModel(
         }
     }
 
-    private suspend fun performSave() {
-        val number = _uiState.value.teamNumber.toInt()
-        val name = _uiState.value.teamName.trim()
-
+    private suspend fun performSave(submittedTeam: PendingTeamSave) {
         // Delete existing matches for this team if replaced
-        matchScoutingRepository.deleteMatchesForTeam(number)
+        matchScoutingRepository.deleteMatchesForTeam(submittedTeam.teamNumber)
 
         // Save initial team pit scouting record with default values
         pitScoutingRepository.createInitialTeam(
-            teamNumber = number,
-            teamName = name
+            teamNumber = submittedTeam.teamNumber,
+            teamName = submittedTeam.teamName
         )
         _uiState.update {
             AddTeamUiState()

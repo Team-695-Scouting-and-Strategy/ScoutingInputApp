@@ -101,10 +101,12 @@ object ScoutingBinaryEncoder {
         // ("robot_height", "float", 16)
         appendFloat(pit.robotHeight, "robot_height")
 
-        // Match Scouting Schema (9 fields, 30 bits per match)
+        // Match Scouting Schema (10 fields, 31 bits per match)
         for (match in matches) {
             // ("match_number", "uint", 8)
             appendBits(match.matchNumber.toLong(), 8)
+            // ("alliance_color", "uint", 1) (red=0, blue=1)
+            appendBits(match.allianceColor.toLong(), 1)
             // ("auton_fuel_scored", "uint", 7)
             appendBits(match.autonFuelScored.toLong(), 7)
             // ("teleop_fuel_scored", "uint", 9)

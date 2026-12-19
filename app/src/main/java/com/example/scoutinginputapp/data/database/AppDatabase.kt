@@ -15,7 +15,7 @@ import com.example.scoutinginputapp.data.entity.PitScoutingEntity
         PitScoutingEntity::class,
         MatchScoutingEntity::class
     ],
-    version = 3
+    version = 4
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun pitScoutingDao(): PitScoutingDao

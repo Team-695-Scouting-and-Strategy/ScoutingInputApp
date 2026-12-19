@@ -25,14 +25,14 @@ class ScoutingBinaryEncoderTest {
     )
 
     private val sampleMatches = listOf(
-        MatchScoutingEntity(teamNumber = 695, matchNumber = 1, autonFuelScored = 5, teleopFuelScored = 18, noShow = false, robotDisabled = false, beached = false, stuckOnBump = false, otherProblem = false, climbed = true),
-        MatchScoutingEntity(teamNumber = 695, matchNumber = 5, autonFuelScored = 0, teleopFuelScored = 7, noShow = false, robotDisabled = true, beached = false, stuckOnBump = true, otherProblem = false, climbed = true),
-        MatchScoutingEntity(teamNumber = 695, matchNumber = 13, autonFuelScored = 0, teleopFuelScored = 0, noShow = true, robotDisabled = false, beached = false, stuckOnBump = false, otherProblem = false, climbed = false),
-        MatchScoutingEntity(teamNumber = 695, matchNumber = 25, autonFuelScored = 3, teleopFuelScored = 12, noShow = false, robotDisabled = false, beached = false, stuckOnBump = false, otherProblem = false, climbed = true),
-        MatchScoutingEntity(teamNumber = 695, matchNumber = 34, autonFuelScored = 8, teleopFuelScored = 24, noShow = false, robotDisabled = false, beached = true, stuckOnBump = false, otherProblem = false, climbed = false),
-        MatchScoutingEntity(teamNumber = 695, matchNumber = 55, autonFuelScored = 1, teleopFuelScored = 4, noShow = false, robotDisabled = false, beached = false, stuckOnBump = true, otherProblem = true, climbed = false),
-        MatchScoutingEntity(teamNumber = 695, matchNumber = 64, autonFuelScored = 6, teleopFuelScored = 31, noShow = false, robotDisabled = false, beached = false, stuckOnBump = false, otherProblem = false, climbed = false),
-        MatchScoutingEntity(teamNumber = 695, matchNumber = 70, autonFuelScored = 0, teleopFuelScored = 2, noShow = false, robotDisabled = true, beached = true, stuckOnBump = false, otherProblem = false, climbed = true)
+        MatchScoutingEntity(teamNumber = 695, matchNumber = 1, allianceColor = 0, autonFuelScored = 5, teleopFuelScored = 18, noShow = false, robotDisabled = false, beached = false, stuckOnBump = false, otherProblem = false, climbed = true),
+        MatchScoutingEntity(teamNumber = 695, matchNumber = 5, allianceColor = 1, autonFuelScored = 0, teleopFuelScored = 7, noShow = false, robotDisabled = true, beached = false, stuckOnBump = true, otherProblem = false, climbed = true),
+        MatchScoutingEntity(teamNumber = 695, matchNumber = 13, allianceColor = 0, autonFuelScored = 0, teleopFuelScored = 0, noShow = true, robotDisabled = false, beached = false, stuckOnBump = false, otherProblem = false, climbed = false),
+        MatchScoutingEntity(teamNumber = 695, matchNumber = 25, allianceColor = 0, autonFuelScored = 3, teleopFuelScored = 12, noShow = false, robotDisabled = false, beached = false, stuckOnBump = false, otherProblem = false, climbed = true),
+        MatchScoutingEntity(teamNumber = 695, matchNumber = 34, allianceColor = 1, autonFuelScored = 8, teleopFuelScored = 24, noShow = false, robotDisabled = false, beached = true, stuckOnBump = false, otherProblem = false, climbed = false),
+        MatchScoutingEntity(teamNumber = 695, matchNumber = 55, allianceColor = 1, autonFuelScored = 1, teleopFuelScored = 4, noShow = false, robotDisabled = false, beached = false, stuckOnBump = true, otherProblem = true, climbed = false),
+        MatchScoutingEntity(teamNumber = 695, matchNumber = 64, allianceColor = 0, autonFuelScored = 6, teleopFuelScored = 31, noShow = false, robotDisabled = false, beached = false, stuckOnBump = false, otherProblem = false, climbed = false),
+        MatchScoutingEntity(teamNumber = 695, matchNumber = 70, allianceColor = 1, autonFuelScored = 0, teleopFuelScored = 2, noShow = false, robotDisabled = true, beached = true, stuckOnBump = false, otherProblem = false, climbed = true)
     )
 
     private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
@@ -48,21 +48,21 @@ class ScoutingBinaryEncoderTest {
     fun testEncodingWithOneMatchPadding() {
         val encoded = ScoutingBinaryEncoder.encodeData(samplePit, sampleMatches.take(1))
         assertEquals(15, encoded.size)
-        assertEquals("056e1e324940502849c0010a120401", encoded.toHex())
+        assertEquals("056e1e324940502849c00105090201", encoded.toHex())
     }
 
     @Test
     fun testEncodingWithThreeMatchesPadding() {
         val encoded = ScoutingBinaryEncoder.encodeData(samplePit, sampleMatches.take(3))
         assertEquals(23, encoded.size)
-        assertEquals("056e1e324940502849c0010a120414001d50d000080003", encoded.toHex())
+        assertEquals("056e1e324940502849c0010509020b0007543400010003", encoded.toHex())
     }
 
     @Test
     fun testEncodingWithEightMatches() {
         val encoded = ScoutingBinaryEncoder.encodeData(samplePit, sampleMatches)
-        assertEquals(41, encoded.size)
-        assertEquals("056e1e324940502849c0010a120414001d50d000080641830122101820dc08106400c1f01180009908", encoded.toHex())
+        assertEquals(42, encoded.size)
+        assertEquals("056e1e324940502849c0010509020b00075434000100c81830122880c106f02041900183e02340009908", encoded.toHex())
     }
 
     @Test
@@ -88,6 +88,12 @@ class ScoutingBinaryEncoderTest {
     fun testDriveTrainOverflowThrowsException() {
         val invalidPit = samplePit.copy(driveTrain = 5) // Exceeds 2 bits (max 3)
         ScoutingBinaryEncoder.encodeData(invalidPit, emptyList())
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun testAllianceColorOverflowThrowsException() {
+        val invalidMatch = sampleMatches.first().copy(allianceColor = 2)
+        ScoutingBinaryEncoder.encodeData(samplePit, listOf(invalidMatch))
     }
 
     @Test(expected = IllegalArgumentException::class)
